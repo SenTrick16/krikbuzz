@@ -2,6 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import { authRouter } from './routes/auth.js';
 import { matchesRouter } from './routes/matches.js';
+import { predictionsRouter } from './routes/predictions.js';
 import { HttpError } from './utils/httpError.js';
 
 export function createApp() {
@@ -16,6 +17,7 @@ export function createApp() {
 
   app.use('/api/auth', authRouter);
   app.use('/api/matches', matchesRouter);
+  app.use('/api/matches', predictionsRouter);
 
   app.use('/api/*', (_req, res) => {
     res.status(404).json({ error: 'API route not found' });

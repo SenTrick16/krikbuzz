@@ -7,6 +7,7 @@ import {
   listMatches,
   recordBall,
 } from '../services/matchService.js';
+import { handleRecordedBallOutcome } from '../services/matchBroadcast.js';
 import { HttpError } from '../utils/httpError.js';
 
 const simulateSchema = z
@@ -70,6 +71,7 @@ matchesRouter.post(
         );
       }
       const outcome = await recordBall(req.params.id, parsed.data);
+      await handleRecordedBallOutcome(req.params.id, outcome);
       res.status(201).json({
         ball: outcome.ball,
         match: outcome.match,
