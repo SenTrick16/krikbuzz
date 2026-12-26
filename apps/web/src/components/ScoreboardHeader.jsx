@@ -29,6 +29,8 @@ export function ballToken(ball, isLatest = false) {
     classes.push('cell--six');
   } else if (ball.runsBatter === 4) {
     classes.push('cell--four');
+  } else if (ball.runsBatter === 0) {
+    classes.push('cell--dot');
   }
 
   if (isLatest) {
@@ -141,6 +143,21 @@ function buildLedger(balls, match) {
       };
     }),
   };
+}
+
+/* A number on the scoreboard: one hung plate per digit. A plate is keyed by its place and
+   digit, so only the digits that change swing in. */
+function Plates({ value }) {
+  const chars = String(value).split('');
+  return (
+    <span className="plates">
+      {chars.map((ch, i) => (
+        <span key={`${chars.length - 1 - i}-${ch}`} className="plate">
+          {ch}
+        </span>
+      ))}
+    </span>
+  );
 }
 
 export function ScoreboardHeader({
@@ -289,13 +306,13 @@ export function ScoreboardHeader({
       </div>
 
       {match && sb && (
-        <div aria-live="polite" className="band">
-          <div className="wrap band__in">
+        <div aria-live="polite" className="tote">
+          <div className="wrap tote__in">
             <div>
-              <p className="band__state">
+              <p className="tote__state">
                 <span
                   role="status"
-                  className="band__live"
+                  className="tote__live"
                   data-status={streamStatus}
                 >
                   <i aria-hidden="true" />
@@ -307,31 +324,38 @@ export function ScoreboardHeader({
                 {match.status === 'completed' && <span>Match complete</span>}
               </p>
 
-              <h1 className="band__teams">
+              <h1 className="tote__teams">
                 {battingTeam} vs {bowlingTeam}
               </h1>
 
-              <p className="band__score">
-                <span className="band__side">{battingTeam}</span>
-                <span className="band__runs">
-                  {sb.runs}/{sb.wickets}
-                </span>
-                <span className="band__overs">
-                  {sb.overs} of {oversLimit} overs
-                </span>
+              <p className="sr-only">
+                {battingTeam} {sb.runs}/{sb.wickets}, {sb.overs} of {oversLimit}{' '}
+                overs
               </p>
+              <div className="tote__row" aria-hidden="true">
+                <span className="tote__side">{battingTeam}</span>
+                <Plates value={sb.runs} />
+                <span className="tote__for">for</span>
+                <Plates value={sb.wickets} />
+              </div>
 
               {runsNeeded !== null &&
                 runsNeeded > 0 &&
                 ballsLeft > 0 &&
                 match.status !== 'completed' && (
-                  <p className="band__need">
+                  <p className="tote__need">
                     {battingTeam} need {runsNeeded} from {ballsLeft}{' '}
                     {ballsLeft === 1 ? 'ball' : 'balls'}
                   </p>
                 )}
 
               <dl className="facts">
+                <div>
+                  <dt>Overs</dt>
+                  <dd>
+                    {sb.overs} of {oversLimit}
+                  </dd>
+                </div>
                 <div>
                   <dt>Run rate</dt>
                   <dd>{Number(sb.runRate).toFixed(2)}</dd>

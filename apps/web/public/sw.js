@@ -1,37 +1,62 @@
-const CACHE_NAME = 'krikbuzz-hud-v1';
+const CACHE_NAME = 'krikbuzz-live-v2';
 const APP_SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg'];
+const IS_LOCAL_DEV =
+  self.location.hostname === 'localhost' ||
+  self.location.hostname === '127.0.0.1';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches
-      .open(CACHE_NAME)
-      .then((cache) => cache.addAll(APP_SHELL))
-      .then(() => self.skipWaiting()),
+    (async () => {
+      if (IS_LOCAL_DEV) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map((k) => caches.delete(k)));
+      } else {
+        const cache = await caches.open(CACHE_NAME);
+        await cache.addAll(APP_SHELL);
+      }
+      await self.skipWaiting();
+    })(),
   );
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches
-      .keys()
-      .then((keys) =>
-        Promise.all(
-          keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)),
-        ),
-      )
-      .then(() => self.clients.claim()),
+    (async () => {
+      const keys = await caches.keys();
+      await Promise.all(
+        keys
+          .filter((k) => IS_LOCAL_DEV || k !== CACHE_NAME)
+          .map((k) => caches.delete(k)),
+      );
+      await self.clients.claim();
+      if (IS_LOCAL_DEV) {
+        await self.registration.unregister();
+        const clients = await self.clients.matchAll({ type: 'window' });
+        for (const client of clients) {
+          client.navigate(client.url);
+        }
+      }
+    })(),
   );
 });
 
 self.addEventListener('fetch', (event) => {
+  if (IS_LOCAL_DEV) return;
+
   const { request } = event;
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname === '/ws') return;
+  if (
+    url.pathname === '/ws' ||
+    url.pathname.startsWith('/node_modules/') ||
+    url.pathname.startsWith('/@') ||
+    url.pathname.startsWith('/src/')
+  ) {
+    return;
+  }
 
-  // Never cache dynamic write/auth/ask/chat endpoints
   if (
     url.pathname.startsWith('/api/auth') ||
     url.pathname.includes('/chat') ||
@@ -42,7 +67,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Network-first for live match/leaderboard GET APIs so offline scorecard keeps working
   if (url.pathname.startsWith('/api/matches')) {
     event.respondWith(
       fetch(request)
@@ -58,7 +82,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // App shell & static assets: network-first with cache fallback
   event.respondWith(
     fetch(request)
       .then((res) => {

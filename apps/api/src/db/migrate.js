@@ -23,7 +23,7 @@ export async function migrateAndSeed() {
      ON CONFLICT (id) DO NOTHING`,
     [
       'demo',
-      'India vs New Zealand — T20 Night Telemetry',
+      'India vs New Zealand — T20 Live',
       'M. Chinnaswamy Stadium, Bengaluru',
       'India',
       'New Zealand',

@@ -7,6 +7,9 @@ export default defineConfig({
   resolve: {
     dedupe: ['react', 'react-dom'],
   },
+  optimizeDeps: {
+    include: ['react', 'react-dom', 'lucide-react', '@react-three/fiber', 'three'],
+  },
   server: {
     port: 5173,
     proxy: {
