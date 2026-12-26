@@ -4,7 +4,17 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "echo \"Web client will be scaffolded in Stage 4\"",
-    "build": "echo \"Web client will be scaffolded in Stage 4\""
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "lucide-react": "^0.468.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "vite": "^6.0.3"
   }
 }
