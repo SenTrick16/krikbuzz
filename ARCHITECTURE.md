@@ -1,10 +1,10 @@
-# Architecture — Krikbuzz Telemetry HUD
+# Architecture — Krikbuzz Live ("The Ground")
 
 ## 1. System Overview
 
 ```mermaid
 flowchart LR
-  Client["React + SVG + PWA Client"] -->|REST /api/*| Proxy["Nginx / Render Edge"]
+  Client["React + Three.js + PWA Client"] -->|REST /api/*| Proxy["Nginx / Render Edge"]
   Client <-->|WS /ws?matchId=demo&since=seq| Proxy
   Proxy --> API1["API Node 1 (Express + ws + Simulator)"]
   Proxy --> API2["API Node 2 (Express + ws)"]

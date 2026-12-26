@@ -14,7 +14,7 @@ Real-time cricket match centre built with React, Tailwind CSS, Three.js (`@react
 | **M3 Realtime & Replay** | Done | Native `ws` `/ws?matchId=demo&since=<seq>`, `<1s` fan-out, subscribe-before-query lossless replay + deduplication |
 | **M4 Predictions & Leaderboard** | Done | `0-5`, `6-10`, `11+` over slips, start-of-over `409` lock, `UNIQUE` duplicate guard, `10/3/0` scoring, email-free leaderboard |
 | **M5 Fan Chat** | Done | Real-time chat broadcast, atomic Redis Lua sliding window (`5` msgs / `10s` -> `429`), 2-layer regex + LLM moderation (`422`) |
-| **M6 AI Commentary & Q&A** | Done | Non-blocking highlight commentary gated by active viewers; SQL-grounded `"Ask the match"` with out-of-scope & injection refusals |
+| **M6 AI Commentary & Q&A** | Done | Non-blocking active-viewer commentary (paced below free-tier RPM limits with varied ball-data fallbacks); SQL-grounded `"Ask the match"` with out-of-scope & injection refusals |
 | **M7 Product Quality** | Done | "The Ground" broadcast UI: manual flip-plate scoreboard, mown outfield, straw pitch commentary, 3D Innings Wheel, native `<dialog>`, keyboard tabs |
 | **G1 2-Instance WS Scaling** | Done | `api-1` + `api-2` behind `nginx` synchronized via Redis Pub/Sub (`docker compose --profile scale up --build`) |
 | **G2 AI Innings Summary** | Done | 3 grounded highlights generated and broadcast when an innings concludes |
@@ -67,7 +67,7 @@ Nginx listens on `http://localhost:8080`, load-balancing HTTP and `/ws` across `
 
 ## AI Usage Log
 
-- **Development assistance:** AI coding assistance was used to scaffold the monorepo, PostgreSQL schema, Express/WebSocket hub, Night Stadium Telemetry HUD components, Docker/Render configuration, and test suites. All modules and tests were reviewed and verified directly.
+- **Development assistance:** AI coding assistance was used to scaffold the monorepo, PostgreSQL schema, Express/WebSocket hub, "The Ground" React + Three.js UI components, Docker/Render configuration, and test suites. All modules and tests were reviewed and verified directly.
 - **Runtime AI inside the application (`apps/api/src/services/`):**
   - Supports **Gemini** (`gemini-flash-lite-latest` primary) and **Groq** (`openai/gpt-oss-20b` failover) via `llmProvider.js` with bounded timeouts and cooldowns.
-  - Used for non-blocking highlight ball commentary (`M6a`), grounded `"Ask the match"` Q&A (`M6b`), 2-layer chat moderation (`M5`), and 3-bullet innings highlights (`G2`), backed by deterministic SQL/rule fallbacks.
+  - Used for non-blocking paced ball commentary (`M6a`), grounded `"Ask the match"` Q&A (`M6b`), 2-layer chat moderation (`M5`), and 3-bullet innings highlights (`G2`), backed by deterministic SQL/rule fallbacks.
