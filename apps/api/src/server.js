@@ -6,10 +6,22 @@ import { createApp } from './app.js';
 import { closeEventBus, initEventBus } from './services/eventBus.js';
 import { attachWebSocketHub } from './ws/hub.js';
 import { startDemoSimulator, stopDemoSimulator } from './services/simulator.js';
+import { setAfterBallRecordedHook } from './services/matchBroadcast.js';
+import {
+  generateBallCommentaryAsync,
+  generateInningsSummaryAsync,
+} from './services/aiMatchService.js';
 
 async function start() {
   await migrateAndSeed();
   await initEventBus();
+
+  setAfterBallRecordedHook(async (matchId, outcome) => {
+    await generateBallCommentaryAsync(matchId, outcome.ball);
+    if (outcome.inningsEnded) {
+      await generateInningsSummaryAsync(matchId, outcome.ball.innings);
+    }
+  });
 
   const app = createApp();
   const server = http.createServer(app);
