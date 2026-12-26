@@ -4,9 +4,13 @@ import { env } from '../config/env.js';
 const { Pool } = pg;
 
 function shouldUseSsl(connectionString) {
+  if (/sslmode=disable/i.test(connectionString)) return false;
   if (/sslmode=require/i.test(connectionString)) return true;
-  const isLocal = /localhost|127\.0\.0\.1|@postgres:/i.test(connectionString);
-  return env.nodeEnv === 'production' && !isLocal;
+  const isLocalOrInternal =
+    /localhost|127\.0\.0\.1|@postgres:|@dpg-[a-z0-9-]+-a(?::\d+)?\//i.test(
+      connectionString,
+    );
+  return env.nodeEnv === 'production' && !isLocalOrInternal;
 }
 
 export const pool = new Pool({
