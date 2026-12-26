@@ -9,14 +9,21 @@ const INJECTION_PATTERN =
 const OUT_OF_SCOPE_PATTERN =
   /\b(weather|rain|forecast|temperature|humidity|pitch report|toss|who won the toss|umpire|referee|coach|captain|yesterday|tomorrow|last match|next match|ipl|world cup|career|icc|ranking|betting|odds|who will win|predict|win probability|sachin|tendulkar|kohli|dhoni|rohit sharma|messi|ronaldo|bitcoin|election)\b/i;
 
+let lastBgCommentaryAt = 0;
+
 /**
  * M6a: Generate a single-line AI commentary from ball data ONLY,
- * strictly non-blocking and gated by active WebSocket viewers so idle demo loops
- * consume zero LLM quota.
+ * strictly non-blocking, gated by active WebSocket viewers, and paced below
+ * free-tier RPM limits (~12 RPM) so Ask Q&A and G2 innings summaries never hit 429s.
  */
 export async function generateBallCommentaryAsync(matchId, ball) {
   if (!hasConfiguredLlm()) return;
   if (!(await hasActiveViewers(matchId))) return;
+
+  const now = Date.now();
+  const minGapMs = ball.isWicket ? 2000 : 5000;
+  if (now - lastBgCommentaryAt < minGapMs) return;
+  lastBgCommentaryAt = now;
 
   const ballFact = {
     over: ball.overs,
