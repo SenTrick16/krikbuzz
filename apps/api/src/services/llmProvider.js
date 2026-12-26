@@ -85,9 +85,6 @@ async function callGemini(model, { systemPrompt, userPrompt, temperature, maxOut
             temperature,
             maxOutputTokens,
             ...(jsonMode ? { responseMimeType: 'application/json' } : {}),
-            ...(/(2\.5|3|flash)/i.test(model)
-              ? { thinkingConfig: { thinkingBudget: 0 } }
-              : {}),
           },
         };
 
@@ -131,7 +128,9 @@ async function callGroq(model, { systemPrompt, userPrompt, temperature, maxOutpu
       body: JSON.stringify({
         model,
         temperature,
-        max_tokens: maxOutputTokens,
+        max_tokens: /gpt-oss/i.test(model)
+          ? Math.max(300, maxOutputTokens)
+          : maxOutputTokens,
         ...(jsonMode ? { response_format: { type: 'json_object' } } : {}),
         messages: [
           { role: 'system', content: systemPrompt },
