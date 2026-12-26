@@ -1,0 +1,10 @@
+{
+  "name": "@krikbuzz-hud/web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "echo \"Web client will be scaffolded in Stage 4\"",
+    "build": "echo \"Web client will be scaffolded in Stage 4\""
+  }
+}
