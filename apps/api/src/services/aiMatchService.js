@@ -9,15 +9,6 @@ const INJECTION_PATTERN =
 const OUT_OF_SCOPE_PATTERN =
   /\b(weather|rain|forecast|temperature|humidity|pitch report|toss|who won the toss|umpire|referee|coach|captain|yesterday|tomorrow|last match|next match|ipl|world cup|career|icc|ranking|betting|odds|who will win|predict|win probability|sachin|tendulkar|kohli|dhoni|rohit sharma|messi|ronaldo|bitcoin|election)\b/i;
 
-function isHighlightBall(ball) {
-  return (
-    ball.isWicket ||
-    ball.runsBatter >= 4 ||
-    ball.extraType === 'noball' ||
-    (ball.isLegal && ball.legalBalls % 6 === 0)
-  );
-}
-
 /**
  * M6a: Generate a single-line AI commentary from ball data ONLY,
  * strictly non-blocking and gated by active WebSocket viewers so idle demo loops
@@ -26,7 +17,6 @@ function isHighlightBall(ball) {
 export async function generateBallCommentaryAsync(matchId, ball) {
   if (!hasConfiguredLlm()) return;
   if (!(await hasActiveViewers(matchId))) return;
-  if (!isHighlightBall(ball)) return;
 
   const ballFact = {
     over: ball.overs,
@@ -43,9 +33,9 @@ export async function generateBallCommentaryAsync(matchId, ball) {
 
   const completion = await generateLlmCompletion({
     systemPrompt:
-      'Write ONE punchy cricket commentary sentence (max 18 words) using ONLY the JSON ball facts. Never invent speeds, fielding positions, or stats not in the JSON.',
+      'Write ONE punchy, varied cricket commentary sentence (max 18 words) using ONLY the JSON ball facts. Never invent speeds, fielding positions, or stats not in the JSON.',
     userPrompt: JSON.stringify(ballFact),
-    temperature: 0.4,
+    temperature: 0.55,
     maxOutputTokens: 70,
   });
 
@@ -262,7 +252,7 @@ export async function generateInningsSummaryAsync(matchId, inningsNumber) {
 
   let highlights = buildDeterministicInningsHighlights(inningsStats);
 
-  if (hasConfiguredLlm() && (await hasActiveViewers(matchId))) {
+  if (hasConfiguredLlm()) {
     const completion = await generateLlmCompletion({
       systemPrompt:
         'Summarize the completed cricket innings into EXACTLY 3 concise bullet highlights using ONLY the JSON stats provided. Respond strictly as JSON: {"highlights": ["...", "...", "..."]}.',

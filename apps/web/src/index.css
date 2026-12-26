@@ -192,7 +192,16 @@
 
 @media (max-width: 40rem) {
   .wrap {
-    padding-inline: 16px;
+    padding-inline: 14px;
+  }
+  .btn--s {
+    padding: 0 10px;
+  }
+  .tote__row {
+    font-size: clamp(2.4rem, 10.5vw, 3.5rem);
+  }
+  .tote__side {
+    font-size: 0.42em;
   }
 }
 

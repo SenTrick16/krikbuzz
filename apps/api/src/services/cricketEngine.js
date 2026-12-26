@@ -201,6 +201,7 @@ export function formatBallBadge(ball) {
 
 export function buildFallbackCommentary(ball) {
   const prefix = `${ball.overs} ${ball.bowler} to ${ball.batsman}`;
+  const idx = Math.abs(Number(ball.seq) || 0);
   if (ball.isWicket) {
     return `${prefix}, OUT (${ball.wicketType || 'caught'})! ${ball.dismissedPlayer || ball.batsman} departs; ${ball.battingTeam} ${ball.totalRuns}/${ball.totalWickets}.`;
   }
@@ -214,13 +215,29 @@ export function buildFallbackCommentary(ball) {
     return `${prefix}, ${ball.extras} ${ball.extraType} taken cleanly.`;
   }
   if (ball.runsBatter === 6) {
-    return `${prefix}, SIX! Launched high over the ropes for maximum.`;
+    const sixLines = [
+      'SIX! Launched high over the ropes for maximum.',
+      'SIX! Clean strike sailing well into the stands.',
+      'SIX! Sends it soaring over the boundary rope.',
+    ];
+    return `${prefix}, ${sixLines[idx % sixLines.length]}`;
   }
   if (ball.runsBatter === 4) {
-    return `${prefix}, FOUR! Cracked through the gap to the fence.`;
+    const fourLines = [
+      'FOUR! Cracked through the gap to the fence.',
+      'FOUR! Timed crisply to the boundary rope.',
+      'FOUR! Races across the turf for four.',
+    ];
+    return `${prefix}, ${fourLines[idx % fourLines.length]}`;
   }
   if (ball.runsBatter === 0) {
-    return `${prefix}, dot ball — tight line keeps the batter quiet.`;
+    const dotLines = [
+      'no run, defended solidly back down the pitch.',
+      'dot ball, tight line beats the bat.',
+      'no run, straight to the fielder inside the ring.',
+      'dot ball, keeps the pressure on with disciplined length.',
+    ];
+    return `${prefix}, ${dotLines[idx % dotLines.length]}`;
   }
   return `${prefix}, ${ball.runsBatter} run${ball.runsBatter === 1 ? '' : 's'} pushed into the gap.`;
 }

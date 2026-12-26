@@ -280,6 +280,7 @@ export async function recordBall(matchId, overrideInput = {}) {
     }
 
     const draftBall = {
+      seq: nextSeq,
       overs: formatOvers(position.nextLegalBalls),
       battingTeam: teams.battingTeam,
       batsman: actors.striker,
