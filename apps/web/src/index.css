@@ -400,6 +400,7 @@
 @media (max-width: 60rem) {
   .bar__in {
     grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 10px;
   }
   .bar__find {
     grid-column: 1 / -1;
@@ -424,6 +425,10 @@
   align-items: end;
   gap: 32px 72px;
   padding-block: 28px 40px;
+}
+
+.tote__in > * {
+  min-width: 0;
 }
 
 .tote__state {
@@ -466,10 +471,10 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.1em 0.16em;
+  gap: 0.12em 0.16em;
   margin-top: 10px;
   font-family: var(--font-board);
-  font-size: clamp(3.75rem, 9vw, 6.75rem);
+  font-size: clamp(2.75rem, 9vw, 6.75rem);
   line-height: 1;
   perspective: 900px;
 }
@@ -594,6 +599,7 @@
 
 .ledger__cells {
   display: flex;
+  flex-wrap: wrap;
   gap: 5px;
 }
 
