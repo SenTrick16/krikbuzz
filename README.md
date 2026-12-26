@@ -2,6 +2,9 @@
 
 Real-time cricket match centre built with React, Tailwind CSS, Three.js (`@react-three/fiber`), Express, native WebSockets (`ws`), PostgreSQL, Redis Pub/Sub, and grounded Gemini/Groq AI.
 
+- **Live Deployment:** https://krikbuzz-hud.onrender.com
+- **Architecture & Trade-offs:** See [ARCHITECTURE.md](./ARCHITECTURE.md)
+
 ## Features & Requirement Status
 
 | Requirement | Status | Implementation |
