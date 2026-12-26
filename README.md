@@ -1,6 +1,6 @@
-# Krikbuzz Telemetry HUD
+# Krikbuzz Live
 
-Real-time cricket match centre featuring a **Night Stadium Telemetry HUD** built with React, Vite, custom SVG Manhattan momentum charts, Express, native WebSockets (`ws`), PostgreSQL, Redis Pub/Sub, and grounded Gemini/Groq AI.
+Real-time cricket match centre built with React, Tailwind CSS, Three.js (`@react-three/fiber`), Express, native WebSockets (`ws`), PostgreSQL, Redis Pub/Sub, and grounded Gemini/Groq AI.
 
 ## Features & Requirement Status
 
@@ -12,7 +12,7 @@ Real-time cricket match centre featuring a **Night Stadium Telemetry HUD** built
 | **M4 Predictions & Leaderboard** | Done | `0-5`, `6-10`, `11+` over slips, start-of-over `409` lock, `UNIQUE` duplicate guard, `10/3/0` scoring, email-free leaderboard |
 | **M5 Fan Chat** | Done | Real-time chat broadcast, atomic Redis Lua sliding window (`5` msgs / `10s` -> `429`), 2-layer regex + LLM moderation (`422`) |
 | **M6 AI Commentary & Q&A** | Done | Non-blocking highlight commentary gated by active viewers; SQL-grounded `"Ask the match"` with out-of-scope & injection refusals |
-| **M7 Product Quality** | Done | Responsive Night Stadium HUD, native `<dialog>` modals, keyboard/screen-reader landmarks, loading/empty/error states |
+| **M7 Product Quality** | Done | Responsive broadcast UI with team-colored header band, 3D innings skyline, native `<dialog>` modals, keyboard tabs, loading/empty/error states |
 | **G1 2-Instance WS Scaling** | Done | `api-1` + `api-2` behind `nginx` synchronized via Redis Pub/Sub (`docker compose --profile scale up --build`) |
 | **G2 AI Innings Summary** | Done | 3 grounded highlights generated and broadcast when an innings concludes |
 | **Bonus: PWA Offline Scorecard** | Done | Service Worker (`sw.js`) + `manifest.webmanifest` + `localStorage` scorecard snapshot fallback |

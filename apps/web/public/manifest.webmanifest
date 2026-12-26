@@ -1,11 +1,11 @@
 {
-  "name": "Krikbuzz Telemetry HUD",
-  "short_name": "Krikbuzz HUD",
-  "description": "Real-time cricket match telemetry HUD with lossless replay, predictions, fan chat, and grounded AI.",
+  "name": "Krikbuzz Live",
+  "short_name": "Krikbuzz",
+  "description": "Live cricket match centre with AI commentary, predictions, and offline scorecard.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#070B12",
-  "theme_color": "#070B12",
+  "background_color": "#FFFFFF",
+  "theme_color": "#1E222B",
   "icons": [
     {
       "src": "/icon.svg",
