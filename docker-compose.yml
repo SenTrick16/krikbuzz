@@ -4,9 +4,9 @@ services:
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-krikbuzz}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-krikbuzz}
-      POSTGRES_DB: ${POSTGRES_DB:-krikbuzz}
+      POSTGRES_DB: ${POSTGRES_DB:-krikbuzz_hud}
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
       - hud_pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -18,7 +18,7 @@ services:
   redis:
     image: redis:7-alpine
     ports:
-      - "6379:6379"
+      - "6380:6379"
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -34,7 +34,7 @@ services:
       PORT: 4000
       SERVE_STATIC: "true"
       INSTANCE_ID: hud-api-1
-      DATABASE_URL: postgres://${POSTGRES_USER:-krikbuzz}:${POSTGRES_PASSWORD:-krikbuzz}@postgres:5432/${POSTGRES_DB:-krikbuzz}
+      DATABASE_URL: postgres://${POSTGRES_USER:-krikbuzz}:${POSTGRES_PASSWORD:-krikbuzz}@postgres:5432/${POSTGRES_DB:-krikbuzz_hud}
       REDIS_URL: redis://redis:6379
       JWT_SECRET: ${JWT_SECRET:-dev-hud-secret-change-me-in-production}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@krikbuzz.live}
@@ -61,7 +61,7 @@ services:
       PORT: 4000
       SERVE_STATIC: "true"
       INSTANCE_ID: hud-api-2
-      DATABASE_URL: postgres://${POSTGRES_USER:-krikbuzz}:${POSTGRES_PASSWORD:-krikbuzz}@postgres:5432/${POSTGRES_DB:-krikbuzz}
+      DATABASE_URL: postgres://${POSTGRES_USER:-krikbuzz}:${POSTGRES_PASSWORD:-krikbuzz}@postgres:5432/${POSTGRES_DB:-krikbuzz_hud}
       REDIS_URL: redis://redis:6379
       JWT_SECRET: ${JWT_SECRET:-dev-hud-secret-change-me-in-production}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@krikbuzz.live}

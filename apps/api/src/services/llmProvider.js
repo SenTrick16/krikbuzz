@@ -14,15 +14,17 @@ function markCooldown(key, ms) {
 function buildProviderCandidates() {
   const geminiModels = [
     env.geminiModel,
-    'gemini-2.5-flash-lite',
-    'gemini-2.5-flash',
-    'gemini-2.0-flash',
+    'gemini-flash-lite-latest',
+    'gemini-flash-latest',
+    'gemini-3-flash-preview',
+    'gemma-4-26b-a4b-it',
   ].filter(Boolean);
 
   const groqModels = [
     env.groqModel,
-    'llama-3.1-8b-instant',
-    'llama-3.3-70b-versatile',
+    'openai/gpt-oss-20b',
+    'openai/gpt-oss-safeguard-20b',
+    'allam-2-7b',
   ].filter(Boolean);
 
   const candidates = [];
@@ -83,7 +85,7 @@ async function callGemini(model, { systemPrompt, userPrompt, temperature, maxOut
             temperature,
             maxOutputTokens,
             ...(jsonMode ? { responseMimeType: 'application/json' } : {}),
-            ...(/2\.5/i.test(model)
+            ...(/(2\.5|3|flash)/i.test(model)
               ? { thinkingConfig: { thinkingBudget: 0 } }
               : {}),
           },
@@ -105,7 +107,8 @@ async function callGemini(model, { systemPrompt, userPrompt, temperature, maxOut
     const data = await res.json();
     const text =
       data?.candidates?.[0]?.content?.parts
-        ?.map((p) => p.text || '')
+        ?.filter((p) => !p.thought)
+        .map((p) => p.text || '')
         .join('')
         .trim() || '';
     if (!text) throw new Error('Empty Gemini response');

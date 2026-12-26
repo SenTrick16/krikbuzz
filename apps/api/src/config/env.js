@@ -19,8 +19,8 @@ export const env = {
   serveStatic: process.env.SERVE_STATIC === 'true',
   databaseUrl:
     process.env.DATABASE_URL ||
-    'postgres://krikbuzz:krikbuzz@localhost:5432/krikbuzz',
-  redisUrl: process.env.REDIS_URL || 'redis://localhost:6379',
+    'postgres://krikbuzz:krikbuzz@localhost:5433/krikbuzz_hud',
+  redisUrl: process.env.REDIS_URL || 'redis://localhost:6380',
   jwtSecret:
     process.env.JWT_SECRET || 'dev-hud-secret-change-me-in-production',
   adminEmail: (process.env.ADMIN_EMAIL || 'admin@krikbuzz.live').toLowerCase(),
@@ -31,8 +31,8 @@ export const env = {
   demoBallIntervalMs: parsePositiveInt(process.env.DEMO_BALL_INTERVAL_MS, 2500),
   llmProvider: (process.env.LLM_PROVIDER || 'gemini').toLowerCase(),
   geminiApiKey: process.env.GEMINI_API_KEY || '',
-  geminiModel: process.env.GEMINI_MODEL || 'gemini-2.5-flash-lite',
+  geminiModel: process.env.GEMINI_MODEL || 'gemini-flash-lite-latest',
   groqApiKey: process.env.GROQ_API_KEY || '',
-  groqModel: process.env.GROQ_MODEL || 'llama-3.1-8b-instant',
+  groqModel: process.env.GROQ_MODEL || 'openai/gpt-oss-20b',
   llmTimeoutMs: parsePositiveInt(process.env.LLM_TIMEOUT_MS, 4500),
 };

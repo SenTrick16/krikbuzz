@@ -66,5 +66,5 @@ Nginx listens on `http://localhost:8080`, load-balancing HTTP and `/ws` across `
 
 - **Development assistance:** AI coding assistance was used to scaffold the monorepo, PostgreSQL schema, Express/WebSocket hub, Night Stadium Telemetry HUD components, Docker/Render configuration, and test suites. All modules and tests were reviewed and verified directly.
 - **Runtime AI inside the application (`apps/api/src/services/`):**
-  - Supports **Gemini** (`gemini-2.5-flash-lite` primary) and **Groq** (`llama-3.1-8b-instant` failover) via `llmProvider.js` with bounded timeouts and cooldowns.
+  - Supports **Gemini** (`gemini-flash-lite-latest` primary) and **Groq** (`openai/gpt-oss-20b` failover) via `llmProvider.js` with bounded timeouts and cooldowns.
   - Used for non-blocking highlight ball commentary (`M6a`), grounded `"Ask the match"` Q&A (`M6b`), 2-layer chat moderation (`M5`), and 3-bullet innings highlights (`G2`), backed by deterministic SQL/rule fallbacks.
