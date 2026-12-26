@@ -59,7 +59,7 @@ export function AuthModal({ open, onClose, onLogin, onSignup }) {
   return (
     <dialog
       ref={dialogRef}
-      className="hud-dialog"
+      className="modal"
       aria-labelledby="auth-dialog-title"
       closedby="any"
       onClose={handleClose}
@@ -79,9 +79,9 @@ export function AuthModal({ open, onClose, onLogin, onSignup }) {
         }
       }}
     >
-      <div className="dialog-head">
+      <div className="modal__head">
         <h1 id="auth-dialog-title">
-          {mode === 'login' ? 'Sign In to Krikbuzz HUD' : 'Create Fan Account'}
+          {mode === 'login' ? 'Sign in' : 'Create fan account'}
         </h1>
         <button
           type="button"
@@ -89,34 +89,39 @@ export function AuthModal({ open, onClose, onLogin, onSignup }) {
           onClick={() => dialogRef.current?.close()}
           aria-label="Close sign in dialog"
         >
-          <X size={16} aria-hidden="true" />
+          <X size={15} aria-hidden="true" />
         </button>
       </div>
 
-      <div className="hud-tabs" role="tablist" aria-label="Account mode" style={{ marginBottom: 14 }}>
+      <div
+        className="tabbar"
+        role="tablist"
+        aria-label="Account mode"
+        style={{ marginBottom: 14 }}
+      >
         <button
           type="button"
           role="tab"
           aria-selected={mode === 'login'}
-          className="hud-tab"
+          className="tab"
           onClick={() => {
             setMode('login');
             setError('');
           }}
         >
-          Sign In
+          Sign in
         </button>
         <button
           type="button"
           role="tab"
           aria-selected={mode === 'signup'}
-          className="hud-tab"
+          className="tab"
           onClick={() => {
             setMode('signup');
             setError('');
           }}
         >
-          Sign Up (Fan)
+          Sign up
         </button>
       </div>
 
@@ -125,13 +130,13 @@ export function AuthModal({ open, onClose, onLogin, onSignup }) {
         style={{ display: 'flex', flexDirection: 'column', gap: 12 }}
       >
         {mode === 'signup' && (
-          <div className="field-group">
+          <div>
             <label htmlFor="auth-name" className="field-label">
-              Display Name
+              Name
             </label>
             <input
               id="auth-name"
-              className="hud-input"
+              className="field"
               type="text"
               autoComplete="name"
               required
@@ -141,13 +146,13 @@ export function AuthModal({ open, onClose, onLogin, onSignup }) {
           </div>
         )}
 
-        <div className="field-group">
+        <div>
           <label htmlFor="auth-email" className="field-label">
-            Email Address
+            Email
           </label>
           <input
             id="auth-email"
-            className="hud-input"
+            className="field"
             type="email"
             autoComplete="email"
             autoFocus
@@ -157,13 +162,13 @@ export function AuthModal({ open, onClose, onLogin, onSignup }) {
           />
         </div>
 
-        <div className="field-group">
+        <div>
           <label htmlFor="auth-password" className="field-label">
             Password
           </label>
           <input
             id="auth-password"
-            className="hud-input"
+            className="field"
             type="password"
             autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
             minLength={6}
@@ -174,17 +179,17 @@ export function AuthModal({ open, onClose, onLogin, onSignup }) {
         </div>
 
         {error && (
-          <div className="banner banner--error" role="alert">
+          <div className="notice notice--error" style={{ marginTop: 0 }} role="alert">
             <span>{error}</span>
           </div>
         )}
 
-        <button type="submit" className="btn btn--emerald" disabled={submitting}>
+        <button type="submit" className="btn btn--turf" disabled={submitting}>
           {submitting
-            ? 'Authenticating...'
+            ? 'Please wait...'
             : mode === 'login'
-              ? 'Sign In'
-              : 'Create Fan Account'}
+              ? 'Sign in'
+              : 'Create fan account'}
         </button>
 
         {mode === 'login' && (
@@ -196,7 +201,7 @@ export function AuthModal({ open, onClose, onLogin, onSignup }) {
               setPassword('AdminPassword123!');
             }}
           >
-            Fill Demo Admin Credentials
+            Fill admin test login
           </button>
         )}
       </form>

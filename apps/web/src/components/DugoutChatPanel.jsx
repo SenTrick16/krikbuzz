@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { MessageSquare, Send } from 'lucide-react';
 
 export function DugoutChatPanel({ user, messages, onSendChat, onOpenAuth }) {
   const [text, setText] = useState('');
@@ -28,23 +27,19 @@ export function DugoutChatPanel({ user, messages, onSendChat, onOpenAuth }) {
   };
 
   return (
-    <section className="panel" aria-labelledby="chat-heading">
-      <div className="panel__head">
-        <h2 id="chat-heading" className="panel__title">
-          <MessageSquare size={17} color="#38BDF8" aria-hidden="true" />
-          Dugout Fan Chat
-        </h2>
-        <span className="panel__sub">AI moderated • 5 msgs / 10s</span>
-      </div>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <p className="muted" style={{ margin: 0, fontSize: '0.82rem' }}>
+        Live stadium chat · 5 messages per 10 seconds · AI moderated.
+      </p>
 
-      <ul className="chat-list" aria-live="polite">
+      <ul className="stream-box" aria-live="polite">
         {messages.length === 0 ? (
-          <li className="muted">No fan chatter yet — start the stadium roar!</li>
+          <li className="muted">No messages yet. Start the discussion.</li>
         ) : (
           messages.map((msg) => (
-            <li key={msg.id} className="chat-item">
-              <div className="chat-item__head">
-                <span className="chat-item__author">{msg.userName}</span>
+            <li key={msg.id} className="stream-msg">
+              <div className="stream-msg__meta">
+                <strong>{msg.userName}</strong>
                 <span className="mono">
                   {new Date(msg.createdAt).toLocaleTimeString([], {
                     hour: '2-digit',
@@ -60,39 +55,29 @@ export function DugoutChatPanel({ user, messages, onSendChat, onOpenAuth }) {
       </ul>
 
       {error && (
-        <div className="banner banner--error" role="alert">
+        <div className="notice notice--error" style={{ marginTop: 0 }} role="alert">
           <span>{error}</span>
         </div>
       )}
 
-      <form className="chat-form" onSubmit={handleSubmit}>
+      <form className="inline-form" onSubmit={handleSubmit}>
         <label htmlFor="dugout-chat-input" className="visually-hidden">
-          Send a fan chat message
+          Send a chat message
         </label>
         <input
           id="dugout-chat-input"
-          className="hud-input"
+          className="field"
           type="text"
           maxLength={300}
-          placeholder={
-            user
-              ? 'Cheer on the chase (respectful banter only)...'
-              : 'Sign in to join Dugout Chat...'
-          }
+          placeholder={user ? 'Say something about the match...' : 'Sign in to chat...'}
           value={text}
           onChange={(e) => setText(e.target.value)}
           disabled={!user || sending}
         />
-        <button
-          type="submit"
-          className="btn btn--emerald"
-          disabled={sending}
-          aria-label={user ? 'Send chat message' : 'Sign in to chat'}
-        >
-          <Send size={16} aria-hidden="true" />
-          <span>{user ? 'Send' : 'Sign In'}</span>
+        <button type="submit" className="btn btn--turf" disabled={sending}>
+          {user ? 'Send' : 'Sign in'}
         </button>
       </form>
-    </section>
+    </div>
   );
 }

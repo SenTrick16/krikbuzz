@@ -1,5 +1,4 @@
-import { Activity, ShieldAlert, Sparkles } from 'lucide-react';
-import { getBallBadgeClass, getBallBadgeText } from '../lib/telemetryMath.js';
+import { getBallTokenClass, getBallTokenText } from '../lib/telemetryMath.js';
 
 export function LiveFeedPanel({
   match,
@@ -14,75 +13,57 @@ export function LiveFeedPanel({
   );
 
   return (
-    <section className="panel" aria-labelledby="feed-heading">
-      <div className="panel__head">
-        <h2 id="feed-heading" className="panel__title">
-          <Activity size={17} color="#10B981" aria-hidden="true" />
-          Live Ball-by-Ball Feed
-        </h2>
-        <span className="panel__sub mono">{balls.length} balls in cycle</span>
+    <section aria-labelledby="feed-heading">
+      <div className="section-head">
+        <h2 id="feed-heading">Ball-by-Ball Commentary</h2>
+        <span className="mono">{balls.length} deliveries</span>
       </div>
 
       {user?.role === 'admin' && (
-        <div
-          className="duel-card"
-          style={{ borderColor: 'rgba(245, 158, 11, 0.4)' }}
-        >
-          <div className="panel__head">
-            <span className="panel__sub" style={{ color: '#fbbf24' }}>
-              <ShieldAlert
-                size={14}
-                style={{ verticalAlign: 'middle', marginRight: 6 }}
-                aria-hidden="true"
-              />
-              Admin Manual Simulator
-            </span>
-            <div className="header-actions">
-              <button
-                type="button"
-                className="btn btn--amber"
-                disabled={simulating}
-                onClick={() => onSimulateBall({})}
-              >
-                Bowl Random
-              </button>
-              <button
-                type="button"
-                className="btn btn--emerald"
-                disabled={simulating}
-                onClick={() => onSimulateBall({ runsBatter: 6, extraType: 'none' })}
-              >
-                +6 Six
-              </button>
-              <button
-                type="button"
-                className="btn"
-                disabled={simulating}
-                onClick={() =>
-                  onSimulateBall({
-                    runsBatter: 0,
-                    extraType: 'none',
-                    isWicket: true,
-                    wicketType: 'bowled',
-                  })
-                }
-              >
-                Wicket
-              </button>
-            </div>
+        <div className="admin-strip" style={{ marginTop: 10 }}>
+          <span className="muted" style={{ fontSize: '0.82rem' }}>
+            Admin Simulator Controls
+          </span>
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              className="btn"
+              disabled={simulating}
+              onClick={() => onSimulateBall({})}
+            >
+              Bowl Random
+            </button>
+            <button
+              type="button"
+              className="btn btn--turf"
+              disabled={simulating}
+              onClick={() => onSimulateBall({ runsBatter: 6, extraType: 'none' })}
+            >
+              +6 Six
+            </button>
+            <button
+              type="button"
+              className="btn"
+              disabled={simulating}
+              onClick={() =>
+                onSimulateBall({
+                  runsBatter: 0,
+                  extraType: 'none',
+                  isWicket: true,
+                  wicketType: 'bowled',
+                })
+              }
+            >
+              Wicket
+            </button>
           </div>
         </div>
       )}
 
       {summaries.map((sum) => (
-        <div key={sum.innings} className="summary-box">
+        <div key={sum.innings} className="innings-note" style={{ marginTop: 12 }}>
           <h3>
-            <Sparkles
-              size={14}
-              style={{ verticalAlign: 'middle', marginRight: 6 }}
-              aria-hidden="true"
-            />
-            Innings {sum.innings} AI Highlights — {sum.battingTeam} {sum.score} ({sum.overs} ov)
+            Innings {sum.innings} Summary — {sum.battingTeam} {sum.score} ({sum.overs} ov)
           </h3>
           <ul>
             {sum.highlights?.map((line, idx) => (
@@ -93,31 +74,31 @@ export function LiveFeedPanel({
       ))}
 
       {ordered.length === 0 ? (
-        <p className="muted">Waiting for the simulator to bowl the opening delivery...</p>
+        <p className="muted" style={{ marginTop: 12 }}>
+          Waiting for the opening delivery from the simulator...
+        </p>
       ) : (
-        <ol className="feed-list">
+        <ol className="comm-list">
           {ordered.map((ball) => (
             <li
               key={ball.seq}
-              className={`feed-card ${ball.isWicket ? 'feed-card--wicket' : ''}`}
+              className={`comm-row ${ball.isWicket ? 'comm-row--wicket' : ''}`}
             >
-              <div className="feed-meta">
-                <span className={`${getBallBadgeClass(ball)} mono`}>
-                  {getBallBadgeText(ball)}
-                </span>
-                <span className="seq-tag mono">#{ball.seq}</span>
-              </div>
+              <span className="comm-over">{ball.overs}</span>
+              <span className={getBallTokenClass(ball)}>
+                {getBallTokenText(ball)}
+              </span>
               <div>
-                <div className="feed-matchup">
-                  <span>
-                    <strong className="mono">{ball.overs}</strong> • {ball.bowler} to{' '}
-                    {ball.batsman}
-                  </span>
+                <div className="comm-head">
+                  <strong>
+                    {ball.bowler} to {ball.batsman}
+                  </strong>
                   <span className="mono">
-                    {ball.battingTeam} {ball.totalRuns}/{ball.totalWickets}
+                    {ball.battingTeam} {ball.totalRuns}/{ball.totalWickets} · #
+                    {ball.seq}
                   </span>
                 </div>
-                <p className="feed-commentary">{ball.commentary}</p>
+                <p className="comm-text">{ball.commentary}</p>
               </div>
             </li>
           ))}

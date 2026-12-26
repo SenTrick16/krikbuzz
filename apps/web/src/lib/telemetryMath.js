@@ -1,12 +1,12 @@
-export function getBallBadgeClass(ball) {
-  if (ball.isWicket) return 'ball-chip ball-chip--wicket';
-  if (ball.runsBatter === 6) return 'ball-chip ball-chip--six';
-  if (ball.runsBatter === 4) return 'ball-chip ball-chip--four';
-  if (ball.extraType && ball.extraType !== 'none') return 'ball-chip ball-chip--extra';
-  return 'ball-chip';
+export function getBallTokenClass(ball) {
+  if (ball.isWicket) return 'ball-tok ball-tok--wicket';
+  if (ball.runsBatter === 6) return 'ball-tok ball-tok--six';
+  if (ball.runsBatter === 4) return 'ball-tok ball-tok--four';
+  if (ball.extraType && ball.extraType !== 'none') return 'ball-tok ball-tok--extra';
+  return 'ball-tok';
 }
 
-export function getBallBadgeText(ball) {
+export function getBallTokenText(ball) {
   if (ball.isWicket) return 'W';
   if (ball.extraType === 'wide') return `${ball.extras}Wd`;
   if (ball.extraType === 'noball') return `${ball.runsBatter + ball.extras}Nb`;
@@ -15,14 +15,20 @@ export function getBallBadgeText(ball) {
   return String(ball.runsBatter);
 }
 
-export function computeCreaseStats(balls, currentInnings) {
-  const inningsBalls = balls.filter((b) => Number(b.innings) === Number(currentInnings));
+export function computeMatchViewStats(balls, currentInnings) {
+  const inningsBalls = balls.filter(
+    (b) => Number(b.innings) === Number(currentInnings),
+  );
   if (inningsBalls.length === 0) {
     return {
       batters: [],
       bowlers: [],
       oversData: [],
-      recentBalls: [],
+      thisOverBalls: [],
+      currentOver: 1,
+      striker: null,
+      nonStriker: null,
+      currentBowler: null,
     };
   }
 
@@ -42,6 +48,7 @@ export function computeCreaseStats(balls, currentInnings) {
         fours: 0,
         sixes: 0,
         out: false,
+        wicketNote: 'not out',
       });
     }
     const bt = battersMap.get(b.batsman);
@@ -49,7 +56,10 @@ export function computeCreaseStats(balls, currentInnings) {
     if (!isWide) bt.balls += 1;
     if (b.runsBatter === 4) bt.fours += 1;
     if (b.runsBatter === 6) bt.sixes += 1;
-    if (b.isWicket && b.dismissedPlayer === b.batsman) bt.out = true;
+    if (b.isWicket && b.dismissedPlayer === b.batsman) {
+      bt.out = true;
+      bt.wicketNote = `${b.wicketType || 'out'} b ${b.bowler}`;
+    }
 
     if (!battersMap.has(b.nonStriker)) {
       battersMap.set(b.nonStriker, {
@@ -59,6 +69,7 @@ export function computeCreaseStats(balls, currentInnings) {
         fours: 0,
         sixes: 0,
         out: false,
+        wicketNote: 'not out',
       });
     }
 
@@ -92,24 +103,19 @@ export function computeCreaseStats(balls, currentInnings) {
   }
 
   const latest = inningsBalls[inningsBalls.length - 1];
-  const batters = [...battersMap.values()]
-    .map((bt) => ({
-      ...bt,
-      isAtCrease: bt.name === latest.batsman || bt.name === latest.nonStriker,
-      isStriker: bt.name === latest.batsman,
-      sr: bt.balls > 0 ? ((bt.runs * 100) / bt.balls).toFixed(1) : '0.0',
-    }))
-    .filter((bt) => bt.isAtCrease || bt.balls > 0)
-    .slice(-5);
+  const batters = [...battersMap.values()].map((bt) => ({
+    ...bt,
+    isStriker: bt.name === latest.batsman,
+    isNonStriker: bt.name === latest.nonStriker,
+    sr: bt.balls > 0 ? ((bt.runs * 100) / bt.balls).toFixed(1) : '0.0',
+  }));
 
-  const bowlers = [...bowlersMap.values()]
-    .map((bw) => ({
-      ...bw,
-      isCurrent: bw.name === latest.bowler,
-      overs: `${Math.floor(bw.legalBalls / 6)}.${bw.legalBalls % 6}`,
-      econ: bw.legalBalls > 0 ? ((bw.runs * 6) / bw.legalBalls).toFixed(2) : '0.00',
-    }))
-    .slice(-4);
+  const bowlers = [...bowlersMap.values()].map((bw) => ({
+    ...bw,
+    isCurrent: bw.name === latest.bowler,
+    overs: `${Math.floor(bw.legalBalls / 6)}.${bw.legalBalls % 6}`,
+    econ: bw.legalBalls > 0 ? ((bw.runs * 6) / bw.legalBalls).toFixed(2) : '0.00',
+  }));
 
   const oversData = [...oversMap.values()]
     .sort((a, b) => a.over - b.over)
@@ -121,10 +127,17 @@ export function computeCreaseStats(balls, currentInnings) {
           : 0,
     }));
 
+  const currentOver = latest.over;
+  const thisOverBalls = inningsBalls.filter((b) => b.over === currentOver);
+
   return {
     batters,
     bowlers,
     oversData,
-    recentBalls: inningsBalls.slice(-8),
+    thisOverBalls,
+    currentOver,
+    striker: batters.find((b) => b.isStriker) || null,
+    nonStriker: batters.find((b) => b.isNonStriker) || null,
+    currentBowler: bowlers.find((b) => b.isCurrent) || null,
   };
 }

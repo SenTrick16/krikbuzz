@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Lock, Trophy } from 'lucide-react';
 
 const BUCKETS = ['0-5', '6-10', '11+'];
 
@@ -53,7 +52,7 @@ export function PredictionsPanel({
       });
       setFeedback({
         type: 'info',
-        text: `Locked prediction ${selectedBucket} runs for Inn ${currentInnings}, Over ${selectedOver}.`,
+        text: `Locked ${selectedBucket} runs for Innings ${currentInnings}, Over ${selectedOver}.`,
       });
     } catch (err) {
       setFeedback({ type: 'error', text: err.message });
@@ -63,36 +62,30 @@ export function PredictionsPanel({
   };
 
   return (
-    <section className="panel" aria-labelledby="predict-heading">
-      <div className="panel__head">
-        <h2 id="predict-heading" className="panel__title">
-          <Trophy size={17} color="#F59E0B" aria-hidden="true" />
-          Over Predictions &amp; Leaderboard
-        </h2>
-        <span className="panel__sub">Exact: 10 pts • Adjacent: 3 pts</span>
-      </div>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <p className="muted" style={{ margin: 0, fontSize: '0.82rem' }}>
+        Pick runs for an upcoming over before its first ball. Exact bucket = 10 pts, adjacent = 3 pts.
+      </p>
 
-      <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <form
+        onSubmit={handleSubmit}
+        style={{ display: 'flex', flexDirection: 'column', gap: 10 }}
+      >
         {openOvers.length === 0 ? (
-          <div className="banner banner--info">
+          <div className="notice notice--warn" style={{ marginTop: 0 }}>
             <span>
-              <Lock
-                size={14}
-                style={{ verticalAlign: 'middle', marginRight: 6 }}
-                aria-hidden="true"
-              />
-              All overs in Innings {currentInnings} have started or finished. Next cycle/innings opens soon.
+              All overs in Innings {currentInnings} have started or finished.
             </span>
           </div>
         ) : (
           <>
-            <div className="field-group">
+            <div>
               <label htmlFor="predict-over-select" className="field-label">
                 Upcoming Over (Innings {currentInnings})
               </label>
               <select
                 id="predict-over-select"
-                className="hud-select mono"
+                className="field mono"
                 value={selectedOver}
                 onChange={(e) => setSelectedOver(Number(e.target.value))}
               >
@@ -104,41 +97,38 @@ export function PredictionsPanel({
               </select>
             </div>
 
-            <div className="bucket-row" role="group" aria-label="Runs bucket">
+            <div className="seg-group" role="group" aria-label="Runs bucket">
               {BUCKETS.map((bucket) => (
                 <button
                   key={bucket}
                   type="button"
-                  className={`bucket-btn mono ${
-                    selectedBucket === bucket ? 'bucket-btn--selected' : ''
-                  }`}
+                  className="seg-btn"
                   aria-pressed={selectedBucket === bucket}
                   onClick={() => setSelectedBucket(bucket)}
                 >
-                  {bucket} runs
+                  {bucket}
                 </button>
               ))}
             </div>
 
             <button
               type="submit"
-              className="btn btn--emerald"
+              className="btn btn--turf"
               disabled={submitting}
             >
               {user
                 ? submitting
-                  ? 'Locking Slip...'
-                  : `Predict ${selectedBucket} on Over ${selectedOver}`
-                : 'Sign In to Predict'}
+                  ? 'Saving...'
+                  : `Submit ${selectedBucket} for Over ${selectedOver}`
+                : 'Sign in to predict'}
             </button>
           </>
         )}
 
         {feedback.text && (
           <div
-            className={`banner ${
-              feedback.type === 'error' ? 'banner--error' : 'banner--info'
-            }`}
+            className={`notice ${feedback.type === 'error' ? 'notice--error' : ''}`}
+            style={{ marginTop: 0 }}
             role="status"
           >
             <span>{feedback.text}</span>
@@ -148,53 +138,49 @@ export function PredictionsPanel({
 
       {user && predictions.length > 0 && (
         <div>
-          <span className="metric-chip__label">Your Slips (Current Cycle)</span>
-          <div className="chip-strip" style={{ marginTop: 6 }}>
+          <span className="field-label">Your Slips (Cycle {match?.cycle || 1})</span>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
             {predictions.map((p) => (
-              <span key={p.id} className="ball-chip mono">
+              <span key={p.id} className="ball-tok" style={{ width: 'auto', padding: '0 8px' }}>
                 Inn{p.innings} Ov{p.over}: {p.bucket}
-                {p.pointsAwarded != null ? ` → +${p.pointsAwarded}p` : ' (pending)'}
+                {p.pointsAwarded != null ? ` (+${p.pointsAwarded})` : ''}
               </span>
             ))}
           </div>
         </div>
       )}
 
-      <div>
-        <table className="hud-table">
-          <caption>Live Fan Prediction Leaderboard</caption>
-          <thead>
+      <table className="data-table">
+        <caption>Match Leaderboard</caption>
+        <thead>
+          <tr>
+            <th scope="col">#</th>
+            <th scope="col">Fan</th>
+            <th scope="col" className="num">Slips</th>
+            <th scope="col" className="num">Pts</th>
+          </tr>
+        </thead>
+        <tbody>
+          {leaderboard.length === 0 ? (
             <tr>
-              <th scope="col">#</th>
-              <th scope="col">Fan</th>
-              <th scope="col">Slips</th>
-              <th scope="col">Exact</th>
-              <th scope="col">Points</th>
+              <td colSpan={4} className="muted">
+                No scored predictions yet.
+              </td>
             </tr>
-          </thead>
-          <tbody>
-            {leaderboard.length === 0 ? (
-              <tr>
-                <td colSpan={5} className="muted">
-                  No scored predictions yet — submit a slip for the next over!
+          ) : (
+            leaderboard.map((row) => (
+              <tr key={row.userId}>
+                <td className="mono">{row.rank}</td>
+                <td>{row.name}</td>
+                <td className="num">{row.predictionsCount}</td>
+                <td className="num">
+                  <strong>{row.totalPoints}</strong>
                 </td>
               </tr>
-            ) : (
-              leaderboard.map((row) => (
-                <tr key={row.userId}>
-                  <td className="mono">{row.rank}</td>
-                  <td>{row.name}</td>
-                  <td className="mono">{row.predictionsCount}</td>
-                  <td className="mono">{row.exactHits}</td>
-                  <td className="mono" style={{ color: '#10B981', fontWeight: 700 }}>
-                    {row.totalPoints}
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
-    </section>
+            ))
+          )}
+        </tbody>
+      </table>
+    </div>
   );
 }
